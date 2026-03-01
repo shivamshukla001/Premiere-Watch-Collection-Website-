@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Otp {
+  id        String   @id @default(cuid())
+  email     String
+  otp       String   @db.VarChar(6)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([email, otp])
+  @@map("otps")
+}
+
+model account {
+  id                String  @id
+  userId            Int
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              user    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Account_userId_fkey")
+
+  @@unique([provider, providerAccountId], map: "Account_provider_providerAccountId_key")
+  @@index([userId], map: "Account_userId_fkey")
+}
+
+model deliveryagent {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String   @unique(map: "DeliveryAgent_phone_key")
+  createdAt DateTime @default(now())
+  email     String
+  status    String   @default("AVAILABLE")
+  order     order[]
+}
+
+model order {
+  id              Int            @id @default(autoincrement())
+  orderNumber     String         @unique(map: "Order_orderNumber_key")
+  totalAmount     Float
+  status          order_status   @default(PENDING)
+  userId          Int
+  deliveryAgentId Int?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime
+  waybill         String?        @db.VarChar(30)
+  shipping_status String?        @default("PENDING") @db.VarChar(50)
+  deliveryagent   deliveryagent? @relation(fields: [deliveryAgentId], references: [id], map: "Order_deliveryAgentId_fkey")
+  user            user           @relation(fields: [userId], references: [id], map: "Order_userId_fkey")
+  orderitem       orderitem[]
+
+  @@index([deliveryAgentId], map: "Order_deliveryAgentId_fkey")
+  @@index([userId], map: "Order_userId_fkey")
+}
+
+model orderitem {
+  id        Int     @id @default(autoincrement())
+  quantity  Int
+  price     Float
+  orderId   Int
+  productId Int
+  imageUrl  String?
+  name      String
+  order     order   @relation(fields: [orderId], references: [id], map: "OrderItem_orderId_fkey")
+  product   product @relation(fields: [productId], references: [id], map: "OrderItem_productId_fkey")
+
+  @@unique([orderId, productId], map: "OrderItem_orderId_productId_key")
+  @@index([productId], map: "OrderItem_productId_fkey")
+}
+
+model passwordresettoken {
+  id      String   @id
+  email   String
+  token   String   @unique(map: "PasswordResetToken_token_key")
+  expires DateTime
+  used    Boolean  @default(false)
+
+  @@unique([email, token], map: "PasswordResetToken_email_token_key")
+}
+
+model product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  slug        String      @unique(map: "Product_slug_key")
+  description String?
+  price       Float
+  stock       Int
+  imageUrl    String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime
+  orderitem   orderitem[]
+}
+
+model session {
+  id           String   @id
+  sessionToken String   @unique(map: "Session_sessionToken_key")
+  userId       Int
+  expires      DateTime
+  user         user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Session_userId_fkey")
+
+  @@index([userId], map: "Session_userId_fkey")
+}
+
+model user {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique(map: "User_email_key")
+  password   String?
+  phone      String?
+  role       user_role @default(CUSTOMER)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime
+  provider   String?
+  providerId String?
+  account    account[]
+  order      order[]
+  session    session[]
+}
+
+model verificationtoken {
+  identifier String
+  token      String   @unique(map: "VerificationToken_token_key")
+  expires    DateTime
+
+  @@unique([identifier, token], map: "VerificationToken_identifier_token_key")
+}
+
+enum order_status {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum user_role {
+  CUSTOMER
+  ADMIN
+}

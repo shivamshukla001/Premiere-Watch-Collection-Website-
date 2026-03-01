@@ -1,8 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+h1, h2, h3 {
+  font-family: var(--font-playfair);
+}
+
+ul, li {
+  font-family: var(--font-playfair);
+}
+
+p {
+  font-family: var(--font-playfair);
+}
+
+button {
+  font-family: var(--font-playfair);
+}
+
+/* ========================================
+   THEME VARIABLES
+   ======================================== */
+
+/* Default Dark Theme */
+:root,
+:root.dark,
+html.dark {
+  --background: #0B0F14;
+  --foreground: #E6E6E6;
+  --card-bg: #1a1f2e;
+  --card-foreground: #E6E6E6;
+  --primary: #3B82F6;
+  --border: rgba(255, 255, 255, 0.08);
+  --input-bg: #0F172A;
+  --hover-bg: #1E293B;
+  --navbar-bg: #0B0F14;
+  --footer-bg: #0B0F14;
+}
+
+/* Light Theme */
+:root.light,
+html.light {
+  --background: #f8f9fa;
+  --foreground: #1a1a1a;
+  --card-bg: #ffffff;
+  --card-foreground: #1a1a1a;
+  --primary: #3B82F6;
+  --border: rgba(0, 0, 0, 0.15);
+  --input-bg: #ffffff;
+  --hover-bg: #f1f5f9;
+  --navbar-bg: #ffffff;
+  --footer-bg: #ffffff;
 }
 
 @theme inline {
@@ -12,15 +58,238 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Force body background */
+body {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html {
+  background-color: var(--background) !important;
+}
+
+/* Light mode specific overrides */
+html.light body {
+  background-color: #f8f9fa !important;
+  color: #1a1a1a !important;
+}
+
+html.dark body {
+  background-color: #0B0F14 !important;
+  color: #E6E6E6 !important;
+}
+
+/* ========================================
+   PRODUCT CARD STYLES
+   ======================================== */
+
+.product-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--card-bg) !important;
+  color: var(--card-foreground) !important;
+  border: 2px solid var(--border) !important;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15) !important;
+}
+
+.image-container {
+  height: 220px;
+  overflow: hidden;
+  background-color: var(--card-bg);
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 768px) {
+  .image-container {
+    height: 180px;
   }
 }
 
-body {
-  background: var(--background);
+/* ========================================
+   RATING STYLES
+   ======================================== */
+
+.star {
+  display: inline-block;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.star.interactive:hover {
+  color: #ffc107 !important;
+}
+
+.star.interactive:hover ~ .star {
+  color: #dee2e6 !important;
+}
+
+.half-star {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  width: 1em;
+  height: 1em;
+}
+
+.half-star > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media (max-width: 768px) {
+  .star {
+    font-size: 14px !important;
+  }
+}
+
+/* ========================================
+   PAGINATION STYLES
+   ======================================== */
+
+.pagination-container {
+  position: relative;
+  z-index: 100;
+  pointer-events: auto;
+  background-color: var(--background);
+}
+
+.pagination-container button {
+  pointer-events: auto;
+  background-color: var(--input-bg);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  border-color: var(--border);
+  transition: all 0.3s ease;
+}
+
+.pagination-container button:hover:not(:disabled) {
+  background-color: var(--hover-bg);
+  border-color: var(--primary);
+}
+
+.product-grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* ========================================
+   FORM INPUTS
+   ======================================== */
+
+input, textarea, select {
+  background-color: var(--input-bg) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+  transition: all 0.3s ease;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--foreground);
+  opacity: 0.5;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* ========================================
+   DROPDOWN MENU THEME SUPPORT
+   ======================================== */
+
+[role="menu"] {
+  background-color: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+[role="menuitem"] {
+  color: var(--card-foreground) !important;
+  transition: background-color 0.2s ease;
+}
+
+[role="menuitem"]:hover {
+  background-color: var(--hover-bg) !important;
+}
+
+[role="separator"] {
+  background-color: var(--border) !important;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+button {
+  transition: all 0.3s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.bg-theme-card {
+  background-color: var(--card-bg) !important;
+  color: var(--card-foreground) !important;
+}
+
+.text-theme-primary {
+  color: var(--foreground) !important;
+}
+
+.text-theme-secondary {
+  color: var(--foreground) !important;
+  opacity: 0.7;
+}
+
+.border-theme {
+  border-color: var(--border) !important;
+}
+
+.bg-theme-navbar {
+  background-color: var(--navbar-bg) !important;
+  border-bottom: 1px solid var(--border);
+}
+
+.bg-theme-footer {
+  background-color: var(--footer-bg) !important;
+  border-top: 1px solid var(--border);
+}
+
+.bg-background {
+  background-color: var(--background) !important;
+}
+
+.text-foreground {
+  color: var(--foreground) !important;
+}
+
+.bg-theme-hover {
+  background-color: var(--hover-bg) !important;
+}
+
+/* Light mode main container */
+html.light main {
+  background-color: #f8f9fa !important;
+  color: #1a1a1a !important;
+}
+
+html.dark main {
+  background-color: #0B0F14 !important;
+  color: #E6E6E6 !important;
 }
